@@ -85,6 +85,8 @@
             </intent-filter>
         </activity>
 
+        <receiver android:name=".assistant.AgentTaskReceiver" android:enabled="true" android:exported="false" />
+
         <!-- Servicio opcional de Overlay / HUD Flotante -->
         <service
             android:name=".system.JarvisOverlayService"
