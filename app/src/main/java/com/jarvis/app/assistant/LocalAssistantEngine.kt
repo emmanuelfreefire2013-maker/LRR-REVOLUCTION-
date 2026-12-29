@@ -16,6 +16,7 @@ class LocalAssistantEngine(
 ) {
     fun processCommand(rawInput: String): String {
         val input = rawInput.lowercase(Locale.ROOT).trim()
+        AgentTaskScheduler.parseAndSchedule(context, rawInput)?.let { return it }
         return when {
             input.contains("hola") || input.contains("buenos") || input.contains("jarvis") && input.length < 15 ->
                 "En línea y a tu servicio. Todos los sistemas operando con normalidad."
