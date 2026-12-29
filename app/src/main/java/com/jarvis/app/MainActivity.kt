@@ -221,28 +221,68 @@ class MainActivity : AppCompatActivity() {
     private fun populateApps() {
         binding.appsContainer.removeAllViews()
         val apps = appCatalog.getLaunchableApps()
-        apps.forEach { app ->
+        if (apps.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = "No se encontraron aplicaciones con acceso directo. Comprueba la visibilidad de aplicaciones de Android."
+                setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                textSize = 14f
+                setPadding(24, 32, 24, 32)
+                gravity = Gravity.CENTER
+            }
+            binding.appsContainer.addView(empty)
+            return
+        }
+
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        apps.chunked(3).forEach { group ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(24, 18, 24, 18)
-                setBackgroundResource(R.drawable.bg_glass_card)
-                setOnClickListener { appCatalog.launchApp(app.packageName) }
+                gravity = Gravity.TOP
             }
-            val icon = ImageView(this).apply { setImageDrawable(app.icon) }
-            val label = TextView(this).apply {
-                text = app.label
-                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-                textSize = 14f
-                setPadding(24, 0, 0, 0)
+            group.forEach { app ->
+                val tile = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(14), dp(8), dp(12))
+                    setBackgroundResource(R.drawable.bg_glass_card)
+                    isClickable = true
+                    isFocusable = true
+                    contentDescription = "Abrir ${app.label}"
+                    setOnClickListener {
+                        if (!appCatalog.launchApp(app.packageName)) {
+                            Toast.makeText(this@MainActivity, "No se pudo abrir ${app.label}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                val icon = ImageView(this).apply {
+                    setImageDrawable(app.icon)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                }
+                tile.addView(icon, LinearLayout.LayoutParams(dp(48), dp(48)))
+                val label = TextView(this).apply {
+                    text = app.label
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                    textSize = 11f
+                    gravity = Gravity.CENTER
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(0, dp(8), 0, 0)
+                }
+                tile.addView(label, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(34)
+                ))
+                val params = LinearLayout.LayoutParams(0, dp(112), 1f).apply {
+                    setMargins(dp(4), dp(4), dp(4), dp(8))
+                }
+                row.addView(tile, params)
             }
-            row.addView(icon, LinearLayout.LayoutParams(76, 76))
-            row.addView(label)
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 12 }
-            binding.appsContainer.addView(row, lp)
+            repeat(3 - group.size) {
+                row.addView(View(this), LinearLayout.LayoutParams(0, dp(112), 1f))
+            }
+            binding.appsContainer.addView(row, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
         }
     }
 
