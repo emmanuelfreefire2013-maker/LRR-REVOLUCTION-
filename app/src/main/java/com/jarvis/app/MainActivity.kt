@@ -253,6 +253,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        refreshPermissionLabels()
+    }
+
+    private fun refreshPermissionLabels() {
+        val micGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        binding.tvVoiceBtnLabel.text = if (micGranted) "HABLAR" else "ACTIVAR MICRÓFONO"
+        binding.btnRequestOverlay.text = if (Settings.canDrawOverlays(this)) "OVERLAY / HUD · CONCEDIDO" else "OVERLAY / HUD · NO CONCEDIDO"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            binding.btnRequestAssistantRole.text = if (roleManager.isRoleHeld(RoleManager.ROLE_ASSISTANT)) "ASISTENTE PREDETERMINADO · ACTIVO" else "ASISTENTE PREDETERMINADO · CONFIGURAR"
+        }
+    }
+
     private fun setCoreState(state: JarvisCoreView.State, statusText: String) {
         binding.jarvisCore.state = state
         binding.tvStatus.text = statusText
