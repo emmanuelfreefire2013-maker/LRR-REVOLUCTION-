@@ -48,6 +48,7 @@ class MainActivity : AppCompatActivity() {
         if (uri != null) {
             lifecycleScope.launch {
                 binding.btnImportModel.isEnabled = false
+                binding.progressModel.visibility = View.VISIBLE
                 binding.tvModelBadge.text = "IMPORTANDO…"
                 binding.tvModelDetails.text = "Preparando importación segura..."
                 val result = modelManager.importModel(uri)
@@ -59,6 +60,7 @@ class MainActivity : AppCompatActivity() {
                     binding.tvModelDetails.text = "No se pudo importar: ${err.message}"
                 }
                 binding.btnImportModel.isEnabled = true
+                binding.progressModel.visibility = View.GONE
             }
         }
     }
