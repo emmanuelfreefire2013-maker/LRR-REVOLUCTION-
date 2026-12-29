@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var appCatalog: AppCatalog
     private lateinit var modelManager: LiteRtModelManager
     private lateinit var assistantEngine: LocalAssistantEngine
+    private var voiceListening = false
 
     private val audioPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -78,6 +79,7 @@ class MainActivity : AppCompatActivity() {
             context = this,
             onListeningState = { listening ->
                 runOnUiThread {
+                    voiceListening = listening
                     if (listening) {
                         setCoreState(JarvisCoreView.State.LISTENING, getString(R.string.status_listening))
                         binding.tvVoiceBtnLabel.text = "ESCUCHANDO..."
@@ -134,7 +136,7 @@ class MainActivity : AppCompatActivity() {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                 == PackageManager.PERMISSION_GRANTED
             ) {
-                voiceController.startListening()
+                if (voiceListening) voiceController.stopListening() else voiceController.startListening()
             } else {
                 audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
             }
