@@ -234,7 +234,16 @@
                         android:textColor="@color/cyan_primary"
                         android:textSize="12sp" />
 
-                    <TextView
+                    <ProgressBar
+                    android:id="@+id/progressModel"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp"
+                    android:layout_marginTop="10dp"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <TextView
                         android:id="@+id/tvModelDetails"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
