@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jarvis 2</string>
+    <string name="status_nominal">SISTEMA NOMINAL // NUCLEO ACTIVO</string>
+    <string name="status_listening">ESCUCHANDO...</string>
+    <string name="status_thinking">PROCESANDO...</string>
+    <string name="status_speaking">RESPONDIENDO...</string>
+    <string name="status_error">ATENCION REQUERIDA</string>
+    <string name="hint_chat">Hablame o escribe un comando...</string>
+</resources>
