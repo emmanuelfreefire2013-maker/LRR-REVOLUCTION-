@@ -47,14 +47,18 @@ class MainActivity : AppCompatActivity() {
     ) { uri: Uri? ->
         if (uri != null) {
             lifecycleScope.launch {
-                binding.tvModelDetails.text = "Importando modelo de forma segura..."
+                binding.btnImportModel.isEnabled = false
+                binding.tvModelBadge.text = "IMPORTANDO…"
+                binding.tvModelDetails.text = "Preparando importación segura..."
                 val result = modelManager.importModel(uri)
                 result.onSuccess { info ->
                     updateModelUI()
                     Toast.makeText(this@MainActivity, "Modelo importado: ${info.name}", Toast.LENGTH_LONG).show()
                 }.onFailure { err ->
-                    binding.tvModelDetails.text = "Error: ${err.message}"
+                    binding.tvModelBadge.text = "ERROR DE IMPORTACIÓN"
+                    binding.tvModelDetails.text = "No se pudo importar: ${err.message}"
                 }
+                binding.btnImportModel.isEnabled = true
             }
         }
     }
@@ -241,11 +245,11 @@ class MainActivity : AppCompatActivity() {
     private fun updateModelUI() {
         val model = modelManager.getActiveModel()
         if (model != null) {
-            binding.tvModelBadge.text = "LITERT-LM LISTO"
-            binding.tvModelDetails.text = "Modelo activo: ${model.name}\nTamaño: ${modelManager.formatSize(model.sizeBytes)}"
+            binding.tvModelBadge.text = "ARCHIVO IMPORTADO"
+            binding.tvModelDetails.text = "Archivo guardado: ${model.name}\nTamaño: ${modelManager.formatSize(model.sizeBytes)}\n\nImportante: está almacenado, pero aún no se confirma que el runtime pueda ejecutarlo. Importar no equivale a tener una IA activa."
         } else {
             binding.tvModelBadge.text = "SIN MODELO"
-            binding.tvModelDetails.text = "No hay ningún modelo .litertlm cargado. Importa uno para habilitar inferencia offline."
+            binding.tvModelDetails.text = "No hay un modelo importado. Selecciona un archivo compatible desde el almacenamiento."
         }
     }
 
